@@ -83,3 +83,4 @@ select a.address, count(t.id) as total_residents
 from apartment a
 left join pet t on t.apartment_id = a.id
 group by a.address;
+
