@@ -84,3 +84,9 @@ from apartment a
 left join pet t on t.apartment_id = a.id
 group by a.address;
 
+-- Get address where no one lives
+select a.address
+from apartment a
+left join people p on p.apartment_id = a.id
+left join pet t on t.apartment_id = a.id
+where t.apartment_id is null and p.apartment_id is null;
