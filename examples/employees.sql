@@ -61,3 +61,10 @@ select o.name as org, count(distinct e.id) as number_of_employees
 from organization o
 left join employee e on e.org_id = o.id
 group by o.name;
+
+-- Get number of employee from each city
+select c.name as city, count(distinct e.id) as number_of_employees
+from city c
+left join organization o on o.city_id = c.id
+left join employee e on o.id = e.org_id
+group by c.name;
