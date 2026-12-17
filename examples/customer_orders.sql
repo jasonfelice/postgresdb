@@ -1,0 +1,102 @@
+CREATE TABLE customers (
+    id INTEGER PRIMARY KEY,
+    name TEXT
+);
+
+CREATE TABLE orders (
+    id INTEGER PRIMARY KEY,
+    customer_id INTEGER REFERENCES customers(id),
+    amount NUMERIC,
+    status TEXT
+);
+
+INSERT INTO customers VALUES
+(1, 'Jake'),
+(2, 'Sam'),
+(3, 'Alex'),
+(4, 'Mark');
+
+INSERT INTO orders VALUES
+(1, 1, 500, 'completed'),
+(2, 1, 300, 'completed'),
+(3, 1, 200, 'pending'),
+(4, 2, 700, 'completed'),
+(5, 2, 100, 'cancelled'),
+(6, 3, 900, 'completed'),
+(7, 3, 400, 'completed');
+
+-- Calculate the total spending per customer.
+select c.name, sum(o.amount) as total_spending
+from orders o
+left join customers c on o.customer_id = c.id
+group by c.id, c.name;
+
+-- Calculate each customer's total spending, considering only completed orders.
+select c.name, sum(o.amount) as total_spending
+from customers c
+right join (
+  select * from orders where status = 'completed'
+  ) o
+on o.customer_id = c.id
+group by c.id, c.name;
+
+-- Find customers whose completed-order spending exceeds 1,000.
+select c.name, sum(o.amount) as total_spending
+from orders o
+left join customers c on o.customer_id = c.id
+WHERE o.status = 'completed'
+group by c.id, c.name
+having sum(o.amount) > 1000;
+
+
+-- Find customers who have placed at least two completed orders.
+select c.name as customers_with_more_than_1_completed_orders
+from customers c
+left join 
+  (select * from orders where status = 'completed')
+o on c.id = o.customer_id
+group by c.id, c.name
+having count(o.id) > 1;
+
+-- Calculate the average order amount for completed orders, grouped by customer.
+select c.name, CAST(avg(o.amount) as decimal(10, 2)) as average_order_amount
+from customers c
+right join (
+  select * from orders where status = 'completed'
+  ) o
+on o.customer_id = c.id
+group by c.id, c.name;
+
+-- Return each customer's name, total completed spending, total pending spending, and total number of orders.
+SELECT
+    c.name,
+    COUNT(o.id) AS total_orders,
+    SUM(CASE WHEN o.status = 'completed'
+        THEN o.amount ELSE 0 END) AS completed_spending,
+    SUM(CASE WHEN o.status = 'pending'
+        THEN o.amount ELSE 0 END) AS pending_spending
+FROM customers c
+LEFT JOIN orders o ON c.id = o.customer_id
+GROUP BY c.id, c.name;
+
+-- Find customers whose average completed order amount is greater than the overall average completed order amount across all customers
+SELECT
+    c.name,
+    AVG(o.amount) AS customer_average
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.id, c.name
+HAVING AVG(o.amount) > (
+    SELECT AVG(amount)
+    FROM orders
+    WHERE status = 'completed'
+);
+
+-- Find customers who have never placed a completed order.
+SELECT c.name
+FROM customers c
+LEFT JOIN orders o
+    ON c.id = o.customer_id
+    AND o.status = 'completed'
+WHERE o.id IS NULL;
