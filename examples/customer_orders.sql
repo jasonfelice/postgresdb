@@ -131,3 +131,33 @@ WHERE o.status = 'completed'
       FROM orders 
       WHERE status = 'completed'
   );
+
+-- write a CTE that calculates each customer's:
+-- - Total completed spending.
+-- - Number of completed orders.
+-- use the main query to return customers with at least two completed orders
+with customers_orders as (
+  select c.name, sum(o.amount) as completed_spending, count(o.id) as total_completed_orders
+  from customers c
+  left join orders o on o.customer_id = c.id and o.status = 'completed'
+  group by c.id, c.name)
+
+select * from customers_orders
+where total_completed_orders >= 2;
+
+
+-- calculate each customer's completed spending in the first CTE, calculate the overall average customer spending in the second CTE, then return customers whose spending is above that average
+with customer_spending as (
+  select c.name, sum(o.amount) as completed_spending
+  from customers c
+  left join orders o on o.customer_id = c.id and o.status = 'completed'
+  group by c.id, c.name),
+average_spending as (
+  select avg(completed_spending) as average
+  from customer_spending
+  )
+
+select * from customer_spending
+where completed_spending > (
+  select average from average_spending
+)
