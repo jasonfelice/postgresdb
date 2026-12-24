@@ -100,3 +100,34 @@ LEFT JOIN orders o
     ON c.id = o.customer_id
     AND o.status = 'completed'
 WHERE o.id IS NULL;
+
+-- Find customers whose total completed spending is greater than Jake's total completed spending.
+Select c.name, sum(o.amount) as  total_spending
+from customers c
+join orders o on o.customer_id = c.id
+where o.status = 'completed'
+group by c.id, c.name
+having sum(o.amount) > (
+  select sum(amount)
+  from customers c
+  left join orders o on o.customer_id = c.id
+  where o.status = 'completed' and c.id = 1
+);
+
+-- Find customers who have placed at least one completed order
+select c.name
+from customers c
+where exists (
+  select 1 from orders o where o.customer_id = c.id and o.status = 'completed'
+);
+
+-- Find the customer who placed the single most expensive completed order. Return their name and the order amount.
+SELECT c.name, o.amount
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'completed'
+  AND o.amount = (
+      SELECT MAX(amount) 
+      FROM orders 
+      WHERE status = 'completed'
+  );
