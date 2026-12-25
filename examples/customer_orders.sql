@@ -160,4 +160,52 @@ average_spending as (
 select * from customer_spending
 where completed_spending > (
   select average from average_spending
-)
+);
+
+
+-- Return names of customers who have placed completed or pending orders, without duplicates.
+select c.name
+from customers c
+inner join orders o on o.customer_id = c.id
+where o.status = 'completed'
+union
+select c.name
+from customers c
+inner join orders o on o.customer_id = c.id
+where o.status = 'pending';
+
+
+-- Return the same result while preserving duplicates.
+select c.name
+from customers c
+inner join orders o on o.customer_id = c.id
+where o.status = 'completed'
+union all
+select c.name
+from customers c
+inner join orders o on o.customer_id = c.id
+where o.status = 'pending';
+
+
+-- Return customers who have both completed and pending orders.
+select c.name
+from customers c
+inner join orders o on o.customer_id = c.id
+where o.status = 'completed'
+intersect
+select c.name
+from customers c
+inner join orders o on o.customer_id = c.id
+where o.status = 'pending';
+
+
+-- customers with pending orders but no completed orders.
+select c.name
+from customers c
+inner join orders o on o.customer_id = c.id
+where o.status = 'pending'
+except
+select c.name
+from customers c
+inner join orders o on o.customer_id = c.id
+where o.status = 'completed';
