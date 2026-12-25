@@ -148,7 +148,7 @@ where total_completed_orders >= 2;
 
 -- calculate each customer's completed spending in the first CTE, calculate the overall average customer spending in the second CTE, then return customers whose spending is above that average
 with customer_spending as (
-  select c.name, sum(o.amount) as completed_spending
+  select c.name, coalesce(sum(o.amount), 0) as completed_spending
   from customers c
   left join orders o on o.customer_id = c.id and o.status = 'completed'
   group by c.id, c.name),
@@ -209,3 +209,25 @@ select c.name
 from customers c
 inner join orders o on o.customer_id = c.id
 where o.status = 'completed';
+
+-- Return every customer and their completed spending. Show 0 instead of NULL when they have no completed orders
+select c.name, coalesce(sum(o.amount), 0) as spending
+from customers c
+left join orders o on o.customer_id = c.id
+where o.status = 'completed'
+group by c.name, c.id;
+
+-- Return the average order amount, but safely handle the possibility of division by zero using NULLIF. Calculate it as SUM(amount) / COUNT(amount).
+select sum(amount) / coalesce(count(amount), 0) as avgerage
+from orders;
+
+
+-- Only include customers who have at least one completed order and whose completed spending exceeds 500
+select c.name,
+       count(o.id) as total_orders,
+       sum(case when o.status = 'completed' then o.amount else 0 end) as total_spending,
+       avg(case when o.status = 'completed' then o.amount else 0 end) as avg_spending
+from customers c
+inner join orders o on o.customer_id = c.id
+group by c.id, c.name
+having sum(case when o.status = 'completed' then o.amount else 0 end) > 500;
