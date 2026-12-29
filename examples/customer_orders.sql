@@ -231,3 +231,17 @@ from customers c
 inner join orders o on o.customer_id = c.id
 group by c.id, c.name
 having sum(case when o.status = 'completed' then o.amount else 0 end) > 500;
+
+
+
+-- rank among customer's completed orders, with the most expensive order ranked first.
+SELECT
+  id,
+  customer_id,
+  amount,
+  RANK() OVER(
+    PARTITION BY customer_id
+    ORDER BY amount DESC
+  ) AS rank
+FROM orders
+WHERE status = 'completed';
