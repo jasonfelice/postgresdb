@@ -245,3 +245,15 @@ SELECT
   ) AS rank
 FROM orders
 WHERE status = 'completed';
+
+-- For each customer, return their completed orders alongside a running total of their spending
+select
+  o.id,
+  o.customer_id,
+  o.amount,
+  sum(o.amount) over (
+    PARTITION by o.customer_id
+    order by o.id asc
+  ) as running_total
+from orders o
+where o.status = 'completed';
