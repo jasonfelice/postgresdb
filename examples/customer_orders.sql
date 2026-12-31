@@ -268,6 +268,6 @@ select
     PARTITION by o.customer_id
     order by o.id asc
     ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
-  ) as running_total
+  ) as rolling_total
 from orders o
 inner join customers c on c.id = o.customer_id and o.status = 'completed';
