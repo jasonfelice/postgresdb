@@ -257,3 +257,17 @@ select
   ) as running_total
 from orders o
 where o.status = 'completed';
+
+-- calculate a rolling total that includes only the current order and the two preceding orders
+select
+  c.name,
+  o.id,
+  o.customer_id,
+  o.amount,
+  sum(o.amount) over (
+    PARTITION by o.customer_id
+    order by o.id asc
+    ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+  ) as running_total
+from orders o
+inner join customers c on c.id = o.customer_id and o.status = 'completed';
