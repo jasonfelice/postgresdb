@@ -10,6 +10,9 @@ CREATE TABLE orders (
     status TEXT
 );
 
+create index idx_orders_cid
+on orders (customer_id);
+
 INSERT INTO customers VALUES
 (1, 'Jake'),
 (2, 'Sam'),
