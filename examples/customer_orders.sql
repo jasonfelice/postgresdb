@@ -17,7 +17,13 @@ INSERT INTO customers VALUES
 (1, 'Jake'),
 (2, 'Sam'),
 (3, 'Alex'),
-(4, 'Mark');
+(4, 'Mark'),
+(5, 'Priya'),
+(6, 'Liam'),
+(7, 'Maya'),
+(8, 'Noah'),
+(9, 'Rohan'),
+(10, 'Chloe');
 
 INSERT INTO orders VALUES
 (1, 1, 500, 'completed'),
@@ -26,7 +32,23 @@ INSERT INTO orders VALUES
 (4, 2, 700, 'completed'),
 (5, 2, 100, 'cancelled'),
 (6, 3, 900, 'completed'),
-(7, 3, 400, 'completed');
+(7, 3, 400, 'completed'),
+(8, 4, 250, 'pending'),
+(9, 4, 150, 'cancelled'),
+(10, 5, 1200, 'completed'),
+(11, 5, 450, 'completed'),
+(12, 5, 300, 'pending'),
+(13, 6, 800, 'completed'),
+(14, 6, 600, 'cancelled'),
+(15, 7, 1500, 'completed'),
+(16, 7, 200, 'completed'),
+(17, 8, 350, 'pending'),
+(18, 8, 500, 'completed'),
+(19, 9, 950, 'completed'),
+(20, 9, 100, 'pending'),
+(21, 1, 650, 'completed'),
+(23, 1, 300, 'completed'),
+(22, 3, 250, 'cancelled');
 
 -- Calculate the total spending per customer.
 select c.name, sum(o.amount) as total_spending
