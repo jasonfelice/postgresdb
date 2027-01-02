@@ -296,3 +296,16 @@ select
   ) as rolling_total
 from orders o
 inner join customers c on c.id = o.customer_id and o.status = 'completed';
+
+-- Conventional pagination using offset if showing 3 pages at a time
+SELECT *
+FROM orders
+order by id desc
+limit 3 offset 5;
+
+-- keyset pagination, which uses the last ID from the previous page
+SELECT *
+FROM orders
+WHERE id < 19
+ORDER BY id DESC
+LIMIT 3;
